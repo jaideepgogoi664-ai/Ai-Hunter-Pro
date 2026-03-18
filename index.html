@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f97316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PriceHunter">
+<title>PriceHunter Pro - Live AI Price Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--bg2:#111114;--bg3:#18181c;--border:#2a2a30;--accent:#f97316;--accent2:#fb923c;--glow:rgba(249,115,22,0.2);--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--yellow:#eab308;--text:#f1f0ee;--muted:#6b6b7a;--muted2:#9999a8;--card:#14141a;--nav:60px;--tab:58px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{display:none;}
+#splash{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.sp-icon{width:90px;height:90px;background:var(--accent);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;box-shadow:0 0 60px var(--glow);animation:spulse 1.5s ease infinite;}
+@keyframes spulse{0%,100%{box-shadow:0 0 40px var(--glow);}50%{box-shadow:0 0 80px rgba(249,115,22,.5);}}
+.sp-name{font-family:"Syne",sans-serif;font-size:1.7rem;font-weight:800;}
+.sp-name span{color:var(--accent);}
+.sp-sub{font-size:.8rem;color:var(--muted2);}
+.sp-bar{width:150px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:8px;}
+.sp-prog{height:100%;background:var(--accent);border-radius:2px;animation:prog 2s ease forwards;}
+@keyframes prog{from{width:0}to{width:100%}}
+#app{height:100vh;display:flex;flex-direction:column;}
+.topnav{height:var(--nav);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:10;}
+.nav-logo{display:flex;align-items:center;gap:9px;font-family:"Syne",sans-serif;font-size:1rem;font-weight:800;}
+.nav-logo-icon{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.nav-logo span{color:var(--accent);}
+.nav-right{display:flex;gap:8px;}
+.ibtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--muted2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;position:relative;transition:all .15s;}
+.ibtn:active{transform:scale(.92);}
+.ndot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tab) + 16px);}
+.tabbar{height:var(--tab);background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:5px;flex-shrink:0;z-index:10;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:3px 0;color:var(--muted);font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;transition:color .15s;}
+.tab .ti{font-size:1.25rem;transition:transform .2s;}
+.tab.active{color:var(--accent);}
+.tab.active .ti{transform:scale(1.15);}
+.tab:active .ti{transform:scale(.9);}
+.tbadge{position:absolute;top:0;right:calc(50% - 20px);background:var(--accent);color:#000;width:15px;height:15px;border-radius:50%;font-size:.52rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.scr{display:none;}
+.scr.active{display:block;}
+.home-top{background:linear-gradient(180deg,rgba(249,115,22,.1) 0%,transparent 100%);padding:18px 16px 12px;border-bottom:1px solid var(--border);}
+.home-greet{font-size:.78rem;color:var(--muted2);margin-bottom:3px;}
+.home-h{font-family:"Syne",sans-serif;font-size:1.35rem;font-weight:800;line-height:1.2;}
+.home-h span{color:var(--accent);}
+.hstats{display:flex;gap:9px;overflow-x:auto;padding:12px 16px 4px;}
+.hstat{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:120px;}
+.hstat-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:5px;}
+.hstat-v{font-family:"Space Mono",monospace;font-size:1.3rem;font-weight:700;line-height:1;}
+.hstat-v .a{color:var(--accent);}
+.hstat-d{font-size:.65rem;color:var(--green);margin-top:3px;}
+.ai-banner{margin:12px 16px;padding:14px;background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(251,146,60,.05));border:1px solid rgba(249,115,22,.3);border-radius:14px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.ai-banner:active{opacity:.85;}
+.aib-icon{font-size:1.7rem;}
+.aib-title{font-family:"Syne",sans-serif;font-size:.9rem;font-weight:700;}
+.aib-sub{font-size:.72rem;color:var(--muted2);margin-top:1px;}
+.aib-arr{margin-left:auto;color:var(--accent);font-size:1.1rem;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;}
+.sec-title{font-family:"Syne",sans-serif;font-size:.92rem;font-weight:700;}
+.sec-link{font-size:.75rem;color:var(--accent);font-weight:600;cursor:pointer;}
+.acrd{display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative;}
+.acrd:active{background:var(--bg3);}
+.acrd-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.ic-t{background:rgba(249,115,22,.12);}
+.ic-d{background:rgba(34,197,94,.12);}
+.ic-r{background:rgba(239,68,68,.12);}
+.acrd-body{flex:1;min-width:0;}
+.acrd-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acrd-sub{font-size:.7rem;color:var(--muted2);margin-top:1px;}
+.acrd-right{text-align:right;flex-shrink:0;}
+.acrd-price{font-family:"Space Mono",monospace;font-size:.88rem;font-weight:700;color:var(--accent);}
+.acrd-time{font-size:.62rem;color:var(--muted);margin-top:2px;}
+.unread{width:7px;height:7px;border-radius:50%;background:var(--accent);position:absolute;top:13px;right:13px;}
+.pcrd{display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.pcrd:active{background:var(--bg3);}
+.pcrd-emoji{width:42px;height:42px;border-radius:11px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;}
+.pcrd-info{flex:1;min-width:0;}
+.pcrd-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pcrd-site{font-size:.66rem;color:var(--muted);margin-top:1px;}
+.pcrd-prices{text-align:right;flex-shrink:0;}
+.pcrd-cur{font-family:"Space Mono",monospace;font-size:.88rem;font-weight:700;}
+.pcrd-chg{font-size:.68rem;font-weight:600;margin-top:2px;padding:2px 5px;border-radius:4px;display:inline-block;}
+.chdown{color:var(--green);background:rgba(34,197,94,.1);}
+.chup{color:var(--red);background:rgba(239,68,68,.1);}
+.ai-scr{display:flex;flex-direction:column;height:calc(100vh - var(--nav) - var(--tab));}
+.ai-hdr{padding:14px 16px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(249,115,22,.08),transparent);flex-shrink:0;}
+.ai-hdr-title{font-family:"Syne",sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:2px;}
+.ai-hdr-sub{font-size:.72rem;color:var(--muted2);}
+.ai-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:100px;font-size:.68rem;color:var(--green);font-weight:600;}
+.ai-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-chips{display:flex;gap:7px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.chip{flex-shrink:0;padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:100px;font-size:.72rem;color:var(--muted2);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.chip:active{background:rgba(249,115,22,.1);border-color:var(--accent);color:var(--accent);transform:scale(.96);}
+.ai-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;}
+.msg{display:flex;gap:8px;align-items:flex-end;}
+.msg.user{flex-direction:row-reverse;}
+.msg-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.msg-av.bot{background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.3);}
+.msg-av.me{background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.3);}
+.bubble{max-width:83%;padding:10px 13px;border-radius:14px;font-size:.82rem;line-height:1.6;}
+.msg:not(.user) .bubble{background:var(--bg3);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg.user .bubble{background:var(--accent);color:#000;font-weight:500;border-bottom-right-radius:4px;}
+.bubble a{color:var(--accent);word-break:break-all;font-size:.75rem;}
+.tdots span{display:inline-block;animation:td 1.2s infinite;font-size:1rem;}
+.tdots span:nth-child(2){animation-delay:.2s;}
+.tdots span:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,80%,100%{opacity:0}40%{opacity:1}}
+.ai-input-wrap{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--bg2);flex-shrink:0;}
+.ai-in{flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:24px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:.88rem;outline:none;}
+.ai-in:focus{border-color:var(--accent);}
+.ai-in::placeholder{color:var(--muted);}
+.ai-go{width:40px;height:40px;background:var(--accent);border:none;border-radius:50%;color:#000;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.ai-go:active{transform:scale(.9);}
+.ai-go:disabled{opacity:.4;cursor:wait;}
+.srch-bar-wrap{padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;}
+.srch-bar{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;}
+.srch-bar input{background:none;border:none;outline:none;color:var(--text);font-family:"DM Sans",sans-serif;font-size:.88rem;width:100%;}
+.srch-bar input::placeholder{color:var(--muted);}
+.fchips{display:flex;gap:7px;overflow-x:auto;padding:9px 16px;border-bottom:1px solid var(--border);}
+.fchip{flex-shrink:0;padding:5px 12px;border-radius:100px;border:1px solid var(--border);background:var(--bg3);color:var(--muted2);font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.fchip.on{border-color:var(--accent);background:rgba(249,115,22,.1);color:var(--accent);}
+.prof-top{padding:22px 16px 16px;text-align:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(249,115,22,.07),transparent);}
+.prof-av{width:68px;height:68px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:"Syne",sans-serif;font-size:1.5rem;font-weight:800;color:#000;margin:0 auto 10px;box-shadow:0 0 28px var(--glow);}
+.prof-name{font-family:"Syne",sans-serif;font-size:1rem;font-weight:800;}
+.prof-plan{display:inline-block;margin-top:5px;padding:3px 11px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);border-radius:100px;font-size:.7rem;color:var(--accent);font-weight:600;}
+.sett-sec{padding:14px 16px 0;}
+.sett-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:9px;}
+.sett-list{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.sett-item{display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.sett-item:last-child{border-bottom:none;}
+.sett-item:active{background:var(--bg3);}
+.sett-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.so{background:rgba(249,115,22,.12);}
+.sg{background:rgba(34,197,94,.12);}
+.sb{background:rgba(59,130,246,.12);}
+.sp2{background:rgba(168,85,247,.12);}
+.sett-txt{flex:1;}
+.sett-n{font-size:.83rem;font-weight:600;}
+.sett-s{font-size:.7rem;color:var(--muted2);margin-top:1px;}
+.sett-arr{color:var(--muted);font-size:.78rem;}
+.tog{width:42px;height:24px;border-radius:12px;background:var(--green);position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.tog::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.tog.off{background:var(--bg3);border:1px solid var(--border);}
+.tog.off::after{transform:translateX(-18px);}
+.wa-card{margin:12px 16px;padding:15px;background:rgba(37,211,102,.06);border:1px solid rgba(37,211,102,.2);border-radius:14px;}
+.wa-title{display:flex;align-items:center;gap:7px;font-family:"Syne",sans-serif;font-size:.85rem;font-weight:700;color:#4ade80;margin-bottom:11px;}
+.wa-step{display:flex;gap:9px;margin-bottom:9px;font-size:.76rem;color:var(--muted2);line-height:1.5;align-items:flex-start;}
+.wnum{width:20px;height:20px;border-radius:50%;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.3);color:#4ade80;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.wa-in{width:100%;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:.85rem;outline:none;margin-bottom:8px;}
+.wa-in::placeholder{color:var(--muted);}
+.wa-btn{width:100%;padding:11px;background:#25d366;border:none;border-radius:10px;color:#000;font-weight:700;font-size:.85rem;cursor:pointer;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--bg2);border-radius:22px 22px 0 0;width:100%;max-width:560px;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:88vh;overflow-y:auto;}
+.modal.open .sheet{transform:translateY(0);}
+.handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:11px auto 0;}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 11px;border-bottom:1px solid var(--border);}
+.sheet-title{font-family:"Syne",sans-serif;font-size:.95rem;font-weight:700;}
+.sheet-x{background:var(--bg3);border:none;color:var(--muted2);width:28px;height:28px;border-radius:50%;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.sheet-body{padding:15px 18px;}
+.flbl{display:block;font-size:.7rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.fin{width:100%;padding:11px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:.88rem;outline:none;margin-bottom:12px;-webkit-appearance:none;}
+.fin:focus{border-color:var(--accent);}
+.fin::placeholder{color:var(--muted);}
+.nrow{display:flex;gap:7px;margin-bottom:12px;}
+.nopt{flex:1;padding:9px 5px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--muted2);font-size:.72rem;font-weight:600;cursor:pointer;text-align:center;transition:all .15s;}
+.nopt.se{border-color:var(--blue);background:rgba(59,130,246,.1);color:#93c5fd;}
+.nopt.sw{border-color:#25d366;background:rgba(37,211,102,.1);color:#4ade80;}
+.nopt.sb2{border-color:var(--accent);background:rgba(249,115,22,.1);color:var(--accent);}
+.main-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:12px;color:#000;font-family:"Syne",sans-serif;font-size:.92rem;font-weight:800;cursor:pointer;margin-top:3px;}
+.tip-box{padding:10px 12px;background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.15);border-radius:9px;font-size:.75rem;color:var(--muted2);margin-bottom:12px;}
+.toast{position:fixed;top:calc(var(--nav) + 8px);left:50%;transform:translateX(-50%) translateY(-16px);background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:9px 16px;font-size:.8rem;font-weight:600;z-index:200;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--green);color:var(--green);background:rgba(34,197,94,.1);}
+.toast.err{border-color:var(--red);color:var(--red);}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sp-icon">&#127919;</div><div class="sp-name">PriceHunter <span>Pro</span></div><div class="sp-sub">Live AI Price Agent</div><div class="sp-bar"><div class="sp-prog"></div></div></div>
+<div class="toast" id="toast"></div>
+<div id="app">
+<div class="topnav">
+<div class="nav-logo"><div class="nav-logo-icon">&#127919;</div>PriceHunter <span>Pro</span></div>
+<div class="nav-right"><div class="ibtn" onclick="openModal()">&#10133;</div><div class="ibtn" onclick="goTab('alerts')">&#128276;<div class="ndot"></div></div></div>
+</div>
+<div class="scroll" id="scroll">
+<div class="scr active" id="scr-home">
+<div class="home-top"><div class="home-greet">Live AI Price Tracking &#128293;</div><div class="home-h">Your AI agent is<br><span>hunting deals now</span></div></div>
+<div class="hstats">
+<div class="hstat"><div class="hstat-l">Tracked</div><div class="hstat-v">6<span class="a"> items</span></div><div class="hstat-d">Active monitoring</div></div>
+<div class="hstat"><div class="hstat-l">Saved</div><div class="hstat-v">&#8377;8,240</div><div class="hstat-d">&#8593; this month</div></div>
+<div class="hstat"><div class="hstat-l">Alerts</div><div class="hstat-v">3<span class="a"> live</span></div><div class="hstat-d">&#128293; 1 hit today</div></div>
+<div class="hstat"><div class="hstat-l">AI Score</div><div class="hstat-v">8.4<span class="a">/10</span></div><div class="hstat-d">Portfolio</div></div>
+</div>
+<div class="ai-banner" onclick="goTab('ai')">
+<div class="aib-icon">&#129302;</div>
+<div><div class="aib-title">Ask AI — Live price search</div><div class="aib-sub">Real-time search across Amazon, Flipkart & more</div></div>
+<div class="aib-arr">&#8250;</div>
+</div>
+<div class="sec-hdr"><div class="sec-title">Recent Alerts</div><div class="sec-link" onclick="goTab('alerts')">See all</div></div>
+<div class="acrd"><div class="acrd-ico ic-t">&#127919;</div><div class="acrd-body"><div class="acrd-name">Samsung 55" 4K TV</div><div class="acrd-sub">Target hit on Amazon!</div></div><div class="acrd-right"><div class="acrd-price">&#8377;38,999</div><div class="acrd-time">2m ago</div></div><div class="unread"></div></div>
+<div class="acrd"><div class="acrd-ico ic-d">&#128201;</div><div class="acrd-body"><div class="acrd-name">Nike Air Max 270</div><div class="acrd-sub">Dropped 14% on Myntra</div></div><div class="acrd-right"><div class="acrd-price">&#8377;7,299</div><div class="acrd-time">1h ago</div></div><div class="unread"></div></div>
+<div class="acrd"><div class="acrd-ico ic-d">&#128201;</div><div class="acrd-body"><div class="acrd-name">boAt Airdopes 141</div><div class="acrd-sub">Down 22% on Amazon</div></div><div class="acrd-right"><div class="acrd-price">&#8377;1,099</div><div class="acrd-time">3h ago</div></div></div>
+<div class="sec-hdr" style="margin-top:6px;"><div class="sec-title">Tracked Products</div><div class="sec-link" onclick="goTab('search')">View all</div></div>
+<div id="home-prods"></div>
+</div>
+<div class="scr" id="scr-search">
+<div class="srch-bar-wrap"><div class="srch-bar"><span style="color:var(--muted);">&#128269;</span><input type="text" placeholder="Search tracked products..." id="srch-in" oninput="filterProds()"></div></div>
+<div class="fchips">
+<div class="fchip on" onclick="setFilter(this,'all')">All</div>
+<div class="fchip" onclick="setFilter(this,'down')">&#128201; Dropped</div>
+<div class="fchip" onclick="setFilter(this,'amazon')">Amazon</div>
+<div class="fchip" onclick="setFilter(this,'flipkart')">Flipkart</div>
+<div class="fchip" onclick="setFilter(this,'myntra')">Myntra</div>
+</div>
+<div id="srch-prods"></div>
+</div>
+<div class="scr" id="scr-ai" style="display:none;">
+<div class="ai-scr">
+<div class="ai-hdr">
+<div class="ai-hdr-title">&#129302; Live AI Price Agent</div>
+<div class="ai-hdr-sub">Searches Amazon, Flipkart & web in real-time</div>
+<div class="ai-status">Live Web Search Active</div>
+</div>
+<div class="ai-chips">
+<div class="chip" onclick="askQ(this)">Best price iPhone 15 Pro India</div>
+<div class="chip" onclick="askQ(this)">Cheapest MacBook Air M2</div>
+<div class="chip" onclick="askQ(this)">Samsung 55 inch TV price today</div>
+<div class="chip" onclick="askQ(this)">Sony WH-1000XM5 best deal</div>
+<div class="chip" onclick="askQ(this)">Should I buy Apple Watch now?</div>
+<div class="chip" onclick="askQ(this)">Upcoming Flipkart sale 2025</div>
+</div>
+<div class="ai-msgs" id="ai-msgs"></div>
+<div class="ai-input-wrap">
+<input class="ai-in" id="ai-in" type="text" placeholder="Search any product price live..." onkeypress="if(event.key==='Enter')sendMsg()">
+<button class="ai-go" id="ai-go" onclick="sendMsg()">&#10148;</button>
+</div>
+</div>
+</div>
+<div class="scr" id="scr-alerts">
+<div class="sec-hdr" style="padding-top:16px;"><div class="sec-title">All Alerts</div><div style="display:flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);border-radius:100px;font-size:.68rem;font-weight:600;color:var(--accent);">3 Unread</div></div>
+<div class="acrd"><div class="acrd-ico ic-t">&#127919;</div><div class="acrd-body"><div class="acrd-name">Samsung 55" 4K Crystal TV</div><div class="acrd-sub">Target &#8377;39,000 hit! Save &#8377;11,000 - Amazon</div></div><div class="acrd-right"><div class="acrd-price">&#8377;38,999</div><div class="acrd-time">2m ago</div></div><div class="unread"></div></div>
+<div class="acrd"><div class="acrd-ico ic-d">&#128201;</div><div class="acrd-body"><div class="acrd-name">Nike Air Max 270</div><div class="acrd-sub">Dropped &#8377;1,200 (14%) - Myntra</div></div><div class="acrd-right"><div class="acrd-price">&#8377;7,299</div><div class="acrd-time">1h ago</div></div><div class="unread"></div></div>
+<div class="acrd"><div class="acrd-ico ic-d">&#128201;</div><div class="acrd-body"><div class="acrd-name">boAt Airdopes 141</div><div class="acrd-sub">Down 22% - Amazon.in</div></div><div class="acrd-right"><div class="acrd-price">&#8377;1,099</div><div class="acrd-time">3h ago</div></div><div class="unread"></div></div>
+<div class="acrd"><div class="acrd-ico ic-r">&#128200;</div><div class="acrd-body"><div class="acrd-name">Apple MacBook Air M2</div><div class="acrd-sub">Price rose &#8377;3,000 - Flipkart</div></div><div class="acrd-right"><div class="acrd-price">&#8377;94,900</div><div class="acrd-time">5h ago</div></div></div>
+<div class="acrd"><div class="acrd-ico ic-d">&#128201;</div><div class="acrd-body"><div class="acrd-name">Logitech MX Master 3S</div><div class="acrd-sub">Down 18% - Amazon.in</div></div><div class="acrd-right"><div class="acrd-price">&#8377;6,495</div><div class="acrd-time">Yesterday</div></div></div>
+</div>
+<div class="scr" id="scr-profile">
+<div class="prof-top"><div class="prof-av">RK</div><div class="prof-name">Rahul Kumar</div><div class="prof-plan">&#127919; Hunter Plan</div></div>
+<div class="wa-card">
+<div class="wa-title"><span>&#128172;</span> Setup WhatsApp Alerts (FREE)</div>
+<div class="wa-step"><div class="wnum">1</div><div>Save <strong style="color:#4ade80;">+34 644 52 71 83</strong> as "CallMeBot"</div></div>
+<div class="wa-step"><div class="wnum">2</div><div>Send: <strong style="color:#4ade80;">I allow callmebot to send me messages</strong></div></div>
+<div class="wa-step"><div class="wnum">3</div><div>Receive API key and enter it below</div></div>
+<input class="wa-in" id="wa-phone" type="tel" placeholder="Your number: e.g. 919876543210">
+<input class="wa-in" id="wa-key" type="text" placeholder="CallMeBot API key">
+<button class="wa-btn" onclick="testWA()">&#128172; Save and Test WhatsApp</button>
+</div>
+<div class="sett-sec">
+<div class="sett-lbl">Notifications</div>
+<div class="sett-list">
+<div class="sett-item"><div class="sett-ico so">&#128276;</div><div class="sett-txt"><div class="sett-n">Price Drop Alerts</div><div class="sett-s">Any decrease</div></div><div class="tog" onclick="this.classList.toggle('off')"></div></div>
+<div class="sett-item"><div class="sett-ico sg">&#127919;</div><div class="sett-txt"><div class="sett-n">Target Price Alerts</div><div class="sett-s">When reached</div></div><div class="tog" onclick="this.classList.toggle('off')"></div></div>
+<div class="sett-item"><div class="sett-ico sb">&#129302;</div><div class="sett-txt"><div class="sett-n">AI Predictions</div><div class="sett-s">Drop imminent</div></div><div class="tog" onclick="this.classList.toggle('off')"></div></div>
+</div>
+<div class="sett-lbl">Account</div>
+<div class="sett-list">
+<div class="sett-item"><div class="sett-ico so">&#128231;</div><div class="sett-txt"><div class="sett-n">Email Alerts</div><div class="sett-s" id="prof-email">Not set</div></div><div class="sett-arr">&#8250;</div></div>
+<div class="sett-item"><div class="sett-ico sp2">&#128640;</div><div class="sett-txt"><div class="sett-n">Upgrade to Pro</div><div class="sett-s">2-min checks and API</div></div><div class="sett-arr">&#8250;</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="tabbar">
+<div class="tab active" id="tab-home" onclick="goTab('home')"><div class="ti">&#127968;</div><span>Home</span></div>
+<div class="tab" id="tab-search" onclick="goTab('search')"><div class="ti">&#128269;</div><span>Search</span></div>
+<div class="tab" id="tab-ai" onclick="goTab('ai')"><div class="ti">&#129302;</div><span>AI Agent</span></div>
+<div class="tab" id="tab-alerts" onclick="goTab('alerts')"><div class="ti" style="position:relative;">&#128276;<div class="tbadge">3</div></div><span>Alerts</span></div>
+<div class="tab" id="tab-profile" onclick="goTab('profile')"><div class="ti">&#128100;</div><span>Profile</span></div>
+</div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="sheet">
+<div class="handle"></div>
+<div class="sheet-hdr"><div class="sheet-title">Track New Product</div><button class="sheet-x" onclick="closeModal()">X</button></div>
+<div class="sheet-body">
+<label class="flbl">Product URL or Name</label>
+<input class="fin" id="m-url" type="text" placeholder="Paste Amazon/Flipkart URL or product name...">
+<label class="flbl">Notify Via</label>
+<div class="nrow">
+<div class="nopt se" id="no-e" onclick="setN('e')">Email</div>
+<div class="nopt" id="no-w" onclick="setN('w')">WhatsApp</div>
+<div class="nopt" id="no-b" onclick="setN('b')">Both</div>
+</div>
+<div id="mg-e"><label class="flbl">Email</label><input class="fin" id="m-email" type="email" placeholder="your@email.com"></div>
+<div id="mg-w" style="display:none;"><label class="flbl">WhatsApp Number</label><input class="fin" id="m-wa" type="tel" placeholder="919876543210"></div>
+<label class="flbl">Alert When</label>
+<select class="fin" id="m-type" onchange="document.getElementById('mg-t').style.display=this.value==='t'?'':'none'">
+<option value="any">Any price drop</option>
+<option value="t">Target price</option>
+<option value="10">Drops 10%+</option>
+<option value="20">Drops 20%+</option>
+</select>
+<div id="mg-t" style="display:none;"><label class="flbl">Target Price</label><input class="fin" id="m-target" type="number" placeholder="e.g. 25000"></div>
+<div class="tip-box">AI will search live prices and predict the best time to buy.</div>
+<button class="main-btn" onclick="addProd()">Start Tracking</button>
+</div>
+</div>
+</div>
+<script>
+const PRODS=[{e:"📱",n:"iPhone 15 Pro 256GB",s:"Amazon",p:"₹1,19,900",c:"-2.1%",d:"down"},{e:"📺",n:"Samsung 55 4K TV",s:"Amazon",p:"₹38,999",c:"-22%",d:"down"},{e:"👟",n:"Nike Air Max 270",s:"Myntra",p:"₹7,299",c:"-14%",d:"down"},{e:"🎧",n:"Sony WH-1000XM5",s:"Flipkart",p:"₹24,990",c:"+3%",d:"up"},{e:"💻",n:"MacBook Air M2",s:"Flipkart",p:"₹94,900",c:"+2%",d:"up"},{e:"🖱",n:"Logitech MX Master 3S",s:"Amazon",p:"₹6,495",c:"-18%",d:"down"}];
+let nMode="e",curFilter="all",aiHistory=[],aiReady=false;
+function renderProds(id,list){const c=document.getElementById(id);if(!c)return;c.innerHTML=(list||PRODS).map(p=>`<div class="pcrd"><div class="pcrd-emoji">${p.e}</div><div class="pcrd-info"><div class="pcrd-name">${p.n}</div><div class="pcrd-site">${p.s}</div></div><div class="pcrd-prices"><div class="pcrd-cur">${p.p}</div><div class="pcrd-chg ch${p.d}">${p.d==="down"?"▼":"▲"} ${p.c}</div></div></div>`).join("");}
+renderProds("home-prods",PRODS.slice(0,4));renderProds("srch-prods");
+function goTab(name){["home","search","ai","alerts","profile"].forEach(t=>{const s=document.getElementById("scr-"+t);if(s){s.classList.remove("active");s.style.display="";}document.getElementById("tab-"+t)?.classList.remove("active");});const s=document.getElementById("scr-"+name);if(s){s.classList.add("active");if(name==="ai")s.style.display="flex";}document.getElementById("tab-"+name)?.classList.add("active");document.getElementById("scroll").scrollTop=0;if(name==="ai"&&!aiReady)initAI();}
+function setFilter(el,f){document.querySelectorAll(".fchip").forEach(c=>c.classList.remove("on"));el.classList.add("on");curFilter=f;filterProds();}
+function filterProds(){const q=document.getElementById("srch-in").value.toLowerCase();const list=PRODS.filter(p=>{const mq=!q||p.n.toLowerCase().includes(q)||p.s.toLowerCase().includes(q);const mf=curFilter==="all"||p.d===curFilter||p.s.toLowerCase().includes(curFilter);return mq&&mf;});renderProds("srch-prods",list);}
+function openModal(){document.getElementById("modal").classList.add("open");const em=localStorage.getItem("ph_email");if(em)document.getElementById("m-email").value=em;}
+function closeModal(){document.getElementById("modal").classList.remove("open");}
+function setN(m){nMode=m;["e","w","b"].forEach(x=>{document.getElementById("no-"+x).className="nopt"+(x===m?(x==="e"?" se":x==="w"?" sw":" sb2"):"");});document.getElementById("mg-e").style.display=m==="w"?"none":"";document.getElementById("mg-w").style.display=m==="e"?"none":"";}
+function addProd(){const url=document.getElementById("m-url").value.trim();const email=document.getElementById("m-email").value.trim();const wa=document.getElementById("m-wa").value.trim();if(!url){showToast("Enter a product URL or name","err");return;}if(nMode!=="w"&&(!email||!email.includes("@"))){showToast("Enter valid email","err");return;}if(nMode!=="e"&&!wa){showToast("Enter WhatsApp number","err");return;}if(email)localStorage.setItem("ph_email",email);if(wa)localStorage.setItem("ph_wa_phone",wa);if(document.getElementById("prof-email"))document.getElementById("prof-email").textContent=email||"Set";closeModal();if(nMode!=="e"){const key=localStorage.getItem("ph_wa_key");if(key)sendWA(wa||localStorage.getItem("ph_wa_phone"),key,"PriceHunter Pro
+
+Tracking started for:
+"+url+"
+
+You will get WhatsApp alerts on price drops!");}showToast("Tracking started!","ok");}
+const SYS="You are a LIVE AI Price Agent for PriceHunter Pro India. Use web search to find REAL current prices from Amazon.in, Flipkart, Myntra and Indian e-commerce sites. When asked about a product: search for real current prices, show prices from multiple sellers, give AI deal score 0-100, buy recommendation, and price trend. Use rupee symbol for prices. Always search before answering price questions. Be specific and data-driven.";
+function initAI(){aiReady=true;addMsg("bot","Hi! I am your Live AI Price Agent.<br><br>I use real-time web search to find actual prices from Amazon, Flipkart, Myntra and more.<br><br>Try asking:<br>- Best price for iPhone 15 Pro today<br>- Is Samsung TV on sale?<br>- Should I buy MacBook Air now?");}
+function addMsg(role,html){const box=document.getElementById("ai-msgs");const d=document.createElement("div");d.className="msg"+(role==="user"?" user":"");d.innerHTML=role==="user"?`<div class="msg-av me">👤</div><div class="bubble">${html}</div>`:`<div class="msg-av bot">🤖</div><div class="bubble">${html}</div>`;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
+function addTyping(){const box=document.getElementById("ai-msgs");const d=document.createElement("div");d.className="msg";d.id="typing";d.innerHTML=`<div class="msg-av bot">🤖</div><div class="bubble" style="color:var(--muted2);"><span class="tdots"><span>•</span><span>•</span><span>•</span></span> Searching live prices...</div>`;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function askQ(el){document.getElementById("ai-in").value=el.textContent;sendMsg();}
+async function sendMsg(){const input=document.getElementById("ai-in");const msg=input.value.trim();if(!msg)return;input.value="";document.getElementById("ai-go").disabled=true;aiHistory.push({role:"user",content:msg});addMsg("user",msg);addTyping();try{const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:SYS,tools:[{type:"web_search_20250305",name:"web_search"}],messages:aiHistory})});const data=await res.json();document.getElementById("typing")?.remove();let reply="";if(data.content){for(const block of data.content){if(block.type==="text")reply+=block.text;}}if(!reply)reply=data?.content?.[0]?.text||"Sorry, could not get live data. Please try again.";aiHistory.push({role:"assistant",content:reply});const fmt=reply.replace(/
+
+/g,"<br><br>").replace(/
+/g,"<br>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">$1</a>');addMsg("bot",fmt);}catch(e){document.getElementById("typing")?.remove();addMsg("bot","Connection error. Make sure you have internet. Error: "+e.message);}document.getElementById("ai-go").disabled=false;}
+async function sendWA(phone,key,msg){try{await fetch("https://api.callmebot.com/whatsapp.php?phone="+phone+"&text="+encodeURIComponent(msg)+"&apikey="+key,{mode:"no-cors"});}catch(e){}}
+async function testWA(){const phone=document.getElementById("wa-phone").value.trim();const key=document.getElementById("wa-key").value.trim();if(!phone||!key){showToast("Enter number and API key","err");return;}localStorage.setItem("ph_wa_phone",phone);localStorage.setItem("ph_wa_key",key);await sendWA(phone,key,"PriceHunter Pro Test!
+
+WhatsApp alerts are working!
+
+You will receive price drop notifications here.
+
+- PriceHunter Pro");showToast("WhatsApp test sent!","ok");}
+function showToast(msg,type){const t=document.getElementById("toast");t.textContent=msg;t.className="toast show "+(type||"");setTimeout(()=>t.className="toast",2800);}
+window.addEventListener("load",()=>{setTimeout(()=>{document.getElementById("splash").classList.add("hide");setTimeout(()=>document.getElementById("splash").style.display="none",500);const em=localStorage.getItem("ph_email");const wp=localStorage.getItem("ph_wa_phone");const wk=localStorage.getItem("ph_wa_key");if(em){document.getElementById("m-email").value=em;document.getElementById("prof-email").textContent=em;}if(wp)document.getElementById("wa-phone").value=wp;if(wk)document.getElementById("wa-key").value=wk;},2000);});
+</script>
+</body>
+</html>
